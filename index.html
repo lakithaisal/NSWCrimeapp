@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CRC NSW Crime Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Community Restorative Centre</p>
+          <h1>NSW Recorded Crime Dashboard</h1>
+          <p class="hero-copy">
+            Interactive monthly crime trends, regional hotspots, and offence patterns to support CRC service planning and funding advocacy.
+          </p>
+        </div>
+        <div class="hero-note card">
+          <span class="hero-note-label">Data source</span>
+          <strong>NSW recorded crime</strong>
+          <span id="coverageText">Loading coverage...</span>
+        </div>
+      </header>
+
+      <main>
+        <section id="statusBanner" class="status-banner loading" aria-live="polite">
+          Loading and transforming the published Google Sheet CSV...
+        </section>
+
+        <section id="dashboard" class="dashboard hidden">
+          <section class="filters card">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">Filters</p>
+                <h2>Explore the data</h2>
+              </div>
+              <button id="resetFiltersBtn" class="ghost-button" type="button">Reset all</button>
+            </div>
+
+            <div class="filter-grid">
+              <label class="field">
+                <span>From month</span>
+                <select id="fromDateSelect"></select>
+              </label>
+
+              <label class="field">
+                <span>To month</span>
+                <select id="toDateSelect"></select>
+              </label>
+
+              <label class="field field-wide">
+                <span>SA4 region</span>
+                <select id="regionSelect" multiple></select>
+                <small>Cmd/Ctrl-click to select multiple regions.</small>
+              </label>
+
+              <label class="field">
+                <span>Offence category</span>
+                <select id="categorySelect">
+                  <option value="">All categories</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Subcategory</span>
+                <select id="subcategorySelect">
+                  <option value="">All subcategories</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Trend view</span>
+                <div class="toggle-group" id="trendGranularityToggle" role="group" aria-label="Trend aggregation">
+                  <button type="button" class="toggle-button active" data-granularity="monthly">Monthly</button>
+                  <button type="button" class="toggle-button" data-granularity="yearly">Yearly</button>
+                </div>
+              </label>
+            </div>
+
+            <div class="active-filters">
+              <span class="active-label">Live context</span>
+              <div id="activeFilterPills" class="pill-row"></div>
+            </div>
+          </section>
+
+          <section class="kpi-grid">
+            <article class="kpi card">
+              <span class="kpi-label">Total Incidents</span>
+              <strong id="totalIncidentsKpi">0</strong>
+              <span id="totalIncidentsMeta" class="kpi-meta">Current selection</span>
+            </article>
+            <article class="kpi card">
+              <span class="kpi-label">Top Region</span>
+              <strong id="topRegionKpi">-</strong>
+              <span id="topRegionMeta" class="kpi-meta">By incident volume</span>
+            </article>
+            <article class="kpi card">
+              <span class="kpi-label">Top Offence Category</span>
+              <strong id="topCategoryKpi">-</strong>
+              <span id="topCategoryMeta" class="kpi-meta">Within current filters</span>
+            </article>
+          </section>
+
+          <section class="charts-grid">
+            <article class="card chart-card">
+              <div class="chart-header">
+                <div>
+                  <p class="section-label">Regional Hotspots</p>
+                  <h3>Total incidents by SA4</h3>
+                </div>
+                <button id="clearRegionFocusBtn" class="ghost-button hidden" type="button">Clear region focus</button>
+              </div>
+              <div id="regionChart" class="chart"></div>
+            </article>
+
+            <article class="card chart-card wide-chart">
+              <div class="chart-header">
+                <div>
+                  <p class="section-label">Long-term Trends</p>
+                  <h3>Monthly and yearly incident trends</h3>
+                </div>
+              </div>
+              <div id="trendChart" class="chart"></div>
+            </article>
+
+            <article class="card chart-card wide-chart">
+              <div class="chart-header">
+                <div>
+                  <p class="section-label">Offence Breakdown</p>
+                  <h3 id="breakdownTitle">Offence category mix</h3>
+                </div>
+                <button id="breakdownBackBtn" class="ghost-button hidden" type="button">Back to categories</button>
+              </div>
+              <div id="breakdownChart" class="chart"></div>
+            </article>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
